@@ -14,6 +14,38 @@ export type Result = { headline: string; summary: string; metrics: Metric[]; fin
 export type Parameters = Record<string, InputValue>
 
 export type Role = 'operator' | 'reviewer' | 'reader'
-export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; records: Item[]; result: Result }
+
+/** 演算类别：历史整局复核、原签发凭证、更正后整局回放。 */
+export type RunKind = 'history' | 'signed' | 'corrected'
+
+export type Snapshot = {
+  id: string
+  at: string
+  scenario: string
+  parameters: Parameters
+  inputs: string[]
+  records: Item[]
+  result: Result
+  kind: RunKind
+  /** 同一道同一局的关联标识：更正回放指向原签发凭证。 */
+  gameId: string
+  /** 关联的原签发演算 id（仅更正回放使用）。 */
+  basedOn?: string
+}
 export type Handoff = { runId: string; at: string; note: string }
 export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+/** 按格存放的投球数据（rolls 为逐球击瓶数）。 */
+export type FrameSheet = { frame: number; rolls: number[] }
+
+/** 热身点名建议。 */
+export type WarmupAdvice = {
+  recommended: string
+  other: string
+  basis: string
+  risk: string
+  signedLeader: string
+  projectedLeader: string
+  conflict: boolean
+  disclaimer: string
+}

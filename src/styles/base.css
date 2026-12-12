@@ -53,6 +53,9 @@ input[type=checkbox] { accent-color: var(--accent); }
 small, .muted { color: var(--muted); }
 textarea { resize: vertical; }
 .feedback { margin: 12px 0 0; font-size: 14px; color: var(--warn); }
+.replay-ok { margin: 12px 0 0; font-size: 14px; color: var(--good); }
+.run-count { font-size: 13px; color: var(--muted); margin-block: 4px 10px; }
+.pinned-run { width: 100%; border-color: color-mix(in oklch, var(--good) 45%, var(--line)); margin-bottom: 10px; }
 .empty { border: 1px dashed var(--line); padding: 24px; color: var(--muted); }
 .app-link { color: var(--accent); font-weight: 600; padding-bottom: 2px; border-bottom: 1px solid currentColor; }
 [hidden] { display: none !important; }

@@ -7,13 +7,16 @@ import FieldInput from '../components/FieldInput.vue'
 import ResultPanel from '../components/ResultPanel.vue'
 import ScenarioPicker from '../components/ScenarioPicker.vue'
 import SectionHead from '../components/SectionHead.vue'
+import WarmupPanel from '../components/WarmupPanel.vue'
 
 const app = useWorkspace()
 const scenarioIndex = ref(0)
 const values = ref({ ...scenarios[0].values })
 const excluded = ref<string[]>([])
 const error = ref('')
+const savedAt = ref(0)
 const run = computed(() => app.state.runs[0])
+const correctedRun = computed(() => app.state.runs.find(row => row.kind === 'corrected'))
 function choose(index: number) {
   scenarioIndex.value = index
   values.value = { ...scenarios[index].values }
@@ -23,8 +26,10 @@ function toggle(id: string) {
   excluded.value = excluded.value.includes(id) ? excluded.value.filter(value => value !== id) : [...excluded.value, id]
 }
 function submit() {
-  const selected = app.state.items.filter(item => !excluded.value.includes(item.id)).map(item => item.id)
-  error.value = workspace.run(values.value, scenarios[scenarioIndex.value].name, selected)
+  const selected = app.state.items.map(item => item.id).filter(id => !excluded.value.includes(id))
+  const message = workspace.run(values.value, scenarios[scenarioIndex.value].name, selected)
+  error.value = message
+  if (!message) savedAt.value = performance.now()
 }
 </script>
 
@@ -41,14 +46,19 @@ function submit() {
         <fieldset class="checklist"><legend>输入记录</legend>
           <label v-for="item in app.state.items" :key="item.id"><input type="checkbox" :checked="!excluded.includes(item.id)" @change="toggle(item.id)" />{{ item.name }}</label>
         </fieldset>
-        <div class="actions"><AppButton primary type="submit" :disabled="app.state.role === 'reader'">{{ meta.action }}</AppButton>
+        <div class="actions"><AppButton primary type="submit" data-testid="replay-button" :disabled="app.state.role === 'reader'">{{ meta.action }}</AppButton>
           <RouterLink v-if="app.state.runs.length >= 2" class="app-link" to="/compare">{{ meta.modules[4] }}</RouterLink>
           <RouterLink v-if="run" class="app-link" to="/handoff">转到{{ meta.modules[3] }}</RouterLink>
         </div>
-        <p v-if="error" class="feedback" role="alert">{{ error }}</p>
+        <p v-if="error" class="feedback" role="alert" data-testid="replay-error">{{ error }}</p>
+        <p v-else-if="savedAt" class="replay-ok" data-testid="replay-status">保存成功：演算已写入浏览器存储。</p>
       </form>
-      <ResultPanel v-if="run" :result="run.result" />
-      <section v-else class="panel"><h2>等待演算</h2><p>{{ meta.method }}</p></section>
+      <div class="result-stack">
+        <WarmupPanel />
+        <ResultPanel v-if="correctedRun" :result="correctedRun.result" />
+        <ResultPanel v-else-if="run" :result="run.result" />
+        <section v-else class="panel"><h2>等待演算</h2><p>{{ meta.method }}</p></section>
+      </div>
     </div>
   </main>
 </template>

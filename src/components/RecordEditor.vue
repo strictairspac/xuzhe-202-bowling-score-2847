@@ -27,13 +27,13 @@ function finish(message: string) {
     <section ref="dialog" class="edit-sheet" role="dialog" aria-modal="true" aria-labelledby="editor-heading">
       <div class="editor-title"><h2 id="editor-heading">{{ source.id ? '编辑记录' : '新增记录' }}</h2><AppButton @click="$emit('close')">关闭</AppButton></div>
       <form class="form-grid" novalidate @submit.prevent="finish(onSave(item))">
-        <label class="field"><span>记录名称</span><input v-model="item.name" /></label>
-        <label class="field"><span>记录分组</span><input v-model="item.group" /></label>
+        <label class="field"><span>记录名称</span><input v-model="item.name" data-testid="editor-name" /></label>
+        <label class="field"><span>记录分组</span><input v-model="item.group" data-testid="editor-group" /></label>
         <div class="form-grid compact"><FieldInput v-for="field in fields" :key="field.key" :field="field"
           :value="item.values[field.key] ?? ''" @change="item.values[field.key] = $event" /></div>
         <label class="field"><span>备注</span><textarea v-model="item.note" rows="2" /></label>
-        <p v-if="error" class="feedback" role="alert">{{ error }}</p>
-        <div class="actions action-row"><AppButton primary type="submit">保存记录</AppButton>
+        <p v-if="error" class="feedback" role="alert" data-testid="editor-error">{{ error }}</p>
+        <div class="actions action-row"><AppButton primary type="submit" data-testid="editor-save">保存记录</AppButton>
           <AppButton v-if="source.id" @click="confirm ? finish(onRemove(item.id)) : (confirm = true)">{{ confirm ? '确认删除' : '删除记录' }}</AppButton>
         </div>
       </form>
